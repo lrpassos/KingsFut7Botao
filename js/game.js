@@ -176,7 +176,8 @@ FB.Game = (function () {
     if (G.announced) G.stats[G.turn].chutes++;
     var red = Math.hypot(vx, vy) / F.MAXV >= F.RED - 1e-6;
     var v = FB.boostVel(vx, vy, !!opts.extreme);
-    body.vx = v.vx; body.vy = v.vy;
+    var fo = FB.Kings.forca(body);   // Jogador Estrela: toque mais forte
+    body.vx = v.vx * fo; body.vy = v.vy * fo;
     G.state = 'moving';
     S.flick(red ? 1 : Math.hypot(vx, vy) / F.MAXV);
     if (red) S.hit(1100);
@@ -216,7 +217,7 @@ FB.Game = (function () {
       // encostinho (batida fraca) não é falta: o adversário só é empurrado e o jogo segue
       if (other.team !== m.team && !m.first && speed >= F.FOUL_MIN) {
         m.first = 'opp';
-        m.foulSpeed = speed;
+        m.foulSpeed = speed / FB.Kings.forca(m.shooter);   // a força extra da estrela não aumenta o cartão
         m.foulAt = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       }
     }
@@ -227,15 +228,15 @@ FB.Game = (function () {
     if (G.special) { G.move = null; return FB.Kings.resolveCobranca(m); }
     G.move = null;
     if (m.first === 'opp') { G.move = m; return onFoul(); }
-    if (!m.touched) return changeTurn(o, 'Não tocou na bola!');
-    G.stats[t].toques++;
-    G.touches++;
-    // bola parada na pequena área: é da defesa, que pode levá-la para qualquer lugar da grande área
     var sa = smallAreaOf(G.world.ball);
-    if (sa !== -1) {
+    if (m.touched) { G.stats[t].toques++; G.touches++; }
+    // bola parada na pequena área: quem ataca continua até acabarem os toques (ou até chutar a gol);
+    // depois é da defesa, que pode levá-la para qualquer lugar da grande área
+    var segue = sa === o && m.touched && !m.announced && G.touches < 3;
+    if (sa !== -1 && !segue && (m.touched || sa === o)) {
       if (m.announced && m.keeperTouched) G.stats[o].defesas++;
       G.ballDead = true;
-      changeTurn(sa, 'Bola na pequena área: é da defesa!');
+      changeTurn(sa, !m.touched ? 'Não tocou na bola!' : sa === o && !m.announced ? 'Acabaram os 3 toques!' : 'Bola na pequena área: é da defesa!');
       G.gkBall = sa;
       // tira a bola da frente do goleiro: vai para a beira da pequena área, com espaço para o cobrador
       var gb = G.world.ball, gl0 = sa === 0 ? 0 : W, sd0 = sa === 0 ? 1 : -1;
@@ -247,13 +248,14 @@ FB.Game = (function () {
       updateHUD();
       return;
     }
+    if (!m.touched) return changeTurn(o, 'Não tocou na bola!');
     if (m.announced) {
       if (m.keeperTouched) { G.stats[o].defesas++; return changeTurn(o, 'Defesa do goleiro!'); }
       return changeTurn(o, 'Não foi gol!');
     }
     if (G.touches >= 3) return changeTurn(o, 'Acabaram os 3 toques!');
     G.state = 'aim';
-    toast('Toque ' + (G.touches + 1) + '/3', 1100);
+    toast((segue ? 'Bola na pequena área: continue! ' : '') + 'Toque ' + (G.touches + 1) + '/3', segue ? 1800 : 1100);
     updateHUD();
     maybeAI();
   }
@@ -763,9 +765,9 @@ FB.Game = (function () {
     G.prep = { t: 8, def: def, anim: null };
     S.whistle('short');
     if (!G.human[def]) {
-      var k = G.world.keepers[def], spot = clampKeeper(def, FB.AI.keeperSpot(G, def));
+      var k = G.world.keepers[def], spot;
       k.ang = 0;
-      if (keeperOverlaps(k, spot.x, spot.y)) spot = { x: k.x, y: k.y };
+      spot = FB.AI.keeperSpot(G, def, function (p) { var c = clampKeeper(def, p); return keeperOverlaps(k, c.x, c.y) ? null : c; }) || { x: k.x, y: k.y };
       G.prep.anim = { fx: k.x, fy: k.y, tx: spot.x, ty: spot.y, t: 0, dur: 0.7, wait: 0.6 + Math.random() * 0.6 };
       toast(G.teams[G.turn].name + ' vai chutar! O goleiro adversário está se posicionando…', 2000);
     } else {
@@ -1269,6 +1271,7 @@ FB.Game = (function () {
         g = G.wall.moved.indexOf(b) >= 0 ? 'rgba(255,80,80,0.95)' : glow;
       if (G.drag && G.drag.body === b) g = 'rgba(255,255,255,0.9)';
       if (G.aiAim && G.aiAim.body === b) g = 'rgba(255,255,255,0.8)';
+      FB.Kings.brilho(ctx, b);
       R.drawButton(ctx, b.x, b.y + FB.Kings.entrada(b), b.r, G.teams[b.team], b.num, rot, { glow: g });
       FB.Kings.marca(ctx, b, rot);
     }

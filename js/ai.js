@@ -5,14 +5,15 @@ FB.AI = (function () {
 
   var P = {
     facil:   { nA: 0.13,  nP: 0.22, frac: 0.35, top: 6, kErr: 55, ann: 240, skipAnn: 0.35, think: 750, noLob: true },
-    medio:   { nA: 0.055, nP: 0.10, frac: 0.6,  top: 3, kErr: 26, ann: 320, skipAnn: 0.1,  think: 650 },
-    dificil: { nA: 0.024, nP: 0.05, frac: 0.85, top: 1, kErr: 11, ann: 380, skipAnn: 0,    think: 550, smart: true, look: 4, robust: 6 },
-    super:   { nA: 0.009, nP: 0.02, frac: 1,    top: 1, kErr: 3,  ann: 430, skipAnn: 0,    think: 500, smart: true, expert: true, look: 8, robust: 10 }
+    medio:   { nA: 0.055, nP: 0.10, frac: 0.6,  top: 3, kErr: 14, ann: 320, skipAnn: 0.1,  think: 650, gol: [16, 26] },
+    dificil: { nA: 0.024, nP: 0.05, frac: 0.85, top: 1, kErr: 6,  ann: 380, skipAnn: 0,    think: 550, gol: [16, 26, 36], limpo: 1, smart: true, look: 4, robust: 6 },
+    super:   { nA: 0.009, nP: 0.02, frac: 1,    top: 1, kErr: 2,  ann: 430, skipAnn: 0,    think: 500, gol: [16, 26, 36, 45], limpo: 2, smart: true, expert: true, look: 8, robust: 10 }
   };
 
   function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) * 1.15; }
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function forca(b) { return FB.Kings.forca(b); }   // Jogador Estrela: toque mais forte
   function dirOf(t) { return t === 0 ? 1 : -1; }
   function goalX(t) { return t === 0 ? W : 0; }       // gol que o time t ataca
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
@@ -21,7 +22,7 @@ FB.AI = (function () {
     var w = g.world, t = g.turn, ball = w.ball, dir = dirOf(t), gx = goalX(t);
     var mine = w.bodies.filter(function (b) { return !b.isBall && b.team === t; })
       .sort(function (a, b) { return dist(a, ball) - dist(b, ball); })
-      .slice(0, p.smart ? 6 : 4);
+      .filter(function (b, i) { return i < (p.smart ? 6 : 4) || forca(b) > 1; });   // a estrela alcança bola distante
     if (g.penaltyKicker) mine = [g.penaltyKicker];
     var targets = [], i, j;
     if (g.announced) {
@@ -90,7 +91,8 @@ FB.AI = (function () {
       }
     };
     var bv = FB.boostVel(c.vx, c.vy, !!c.extreme);
-    shooter.vx = bv.vx; shooter.vy = bv.vy;
+    var fo = forca(shooter);
+    shooter.vx = bv.vx * fo; shooter.vy = bv.vy * fo;
     var dt = 1 / 200, time = 0, n = 0, gx = goalX(t);
     while (time < 3.5) {
       w.step(dt); time += dt; n++;
@@ -99,7 +101,7 @@ FB.AI = (function () {
       if (w.goal || w.out) break;
       if (n % 10 === 0 && !w.moving()) break;
     }
-    return { w: w, rec: rec, lob: !!c.lob, reach: dist(g.world.bodies[c.b], g.world.ball) };
+    return { w: w, rec: rec, lob: !!c.lob, reach: dist(g.world.bodies[c.b], g.world.ball) / (fo * fo) };
   }
 
   function minDistTeam(w, p, team) {
@@ -163,6 +165,9 @@ FB.AI = (function () {
     return s + Math.random() * 2;
   }
 
+  // distância do goleiro à linha do gol, sem subir em cima da bola quando ela está na pequena área
+  function fundo(d, ball, gl) { return Math.max(10, Math.min(d, Math.abs(ball.x - gl) - 20)); }
+
   // chance de gol (0 a 1) se eu chutar com o campo deste jeito, já contando o goleiro bem colocado
   function shotChance(g, w0, t) {
     var ball0 = w0.ball, dir = dirOf(t), gx = goalX(t), def = 1 - t;
@@ -170,14 +175,14 @@ FB.AI = (function () {
     var w = w0.clone(), ball = w.ball, k = w.keepers[def], side = def === 0 ? 1 : -1;
     w.goal = null; w.out = null;
     if (k) {
-      k.x = goalX(1 - def) + side * 32;
+      k.x = gx + side * fundo(32, ball, gx);
       k.y = H / 2 + (ball.y - H / 2) * ((k.x - gx) / ((ball.x - gx) || 1));
     }
     var mine = w.bodies.filter(function (b) { return !b.isBall && b.team === t; })
-      .sort(function (a, b) { return dist(a, ball) - dist(b, ball); }).slice(0, 2);
+      .sort(function (a, b) { return dist(a, ball) - dist(b, ball); }).filter(function (b, i) { return i < 2 || forca(b) > 1; });
     var fake = { world: w, turn: t }, goals = 0, name = t === 0 ? 'R' : 'L';
     mine.forEach(function (b) {
-      if (dist(b, ball) > 300) return;
+      if (dist(b, ball) > 300 * forca(b)) return;
       [F.GY1 + 14, F.GY1 + 34, F.GY2 - 34, F.GY2 - 14].forEach(function (y) {
         var dx = gx + dir * 25 - ball.x, dy = y - ball.y, dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
         var ux = ball.x - dx * (b.r + ball.r) - b.x, uy = ball.y - dy * (b.r + ball.r) - b.y, ul = Math.hypot(ux, uy);
@@ -219,10 +224,11 @@ FB.AI = (function () {
       if (i < cands.length) return setTimeout(chunk, 0);
       res.sort(function (a, b) { return b.s - a.s; });
       if (!p.smart) return finish();
+      todos = res;
       best = res.slice(0, g.announced ? p.robust : p.look);
       setTimeout(refine, 0);
     }
-    var best = null, j = 0;
+    var best = null, todos = null, j = 0;
     function refine() {
       if (velho()) return;
       if (j < best.length) { refineOne(g, p, best[j++]); return setTimeout(refine, 0); }
@@ -230,10 +236,32 @@ FB.AI = (function () {
       finish();
     }
     function finish() {
-      var pick = res[Math.floor(Math.random() * Math.min(p.top, res.length))].c;
-      var ang = Math.atan2(pick.vy, pick.vx) + gauss() * p.nA;
-      var sp = Math.min(F.MAXV, Math.hypot(pick.vx, pick.vy) * (1 + gauss() * p.nP));
-      cb({ b: pick.b, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, lob: !!pick.lob, extreme: !!pick.extreme });
+      function erra(pick) {
+        var ang = Math.atan2(pick.vy, pick.vx) + gauss() * p.nA;
+        var sp = Math.min(F.MAXV, Math.hypot(pick.vx, pick.vy) * (1 + gauss() * p.nP));
+        return { b: pick.b, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, lob: !!pick.lob, extreme: !!pick.extreme };
+      }
+      if (!p.limpo) return cb(erra(res[Math.floor(Math.random() * Math.min(p.top, res.length))].c));
+      // difícil e muito difícil: confere o toque antes de soltar; se for bater primeiro no adversário, troca de mira ou de jogada
+      var mv = null, lista = res.concat(todos.filter(function (r) { return res.indexOf(r) < 0 && r.sim.rec.first === 'ball'; }).slice(0, 12));
+      for (var i = 0; i < lista.length; i++) for (var k = 0; k < 3; k++) {
+        mv = erra(lista[i].c);
+        if (!comete(mv)) return cb(mv);
+      }
+      // procura outro caminho: qualquer botão que chegue na bola antes de bater em alguém
+      var ball = g.world.ball, quem = g.penaltyKicker ? [g.penaltyKicker] : g.world.bodies.filter(function (b) { return !b.isBall && b.team === g.turn; }).sort(function (a, b) { return dist(a, ball) - dist(b, ball); });
+      for (var q = 0; q < quem.length; q++) for (var o = 0; o < 7; o++) {
+        var b = quem[q], d = dist(b, ball), a = Math.atan2(ball.y - b.y, ball.x - b.x) + [0, 1, -1, 2, -2, 3, -3][o] * 0.3 * Math.min(1, (b.r + ball.r) / d);
+        var c = { b: g.world.bodies.indexOf(b), vx: Math.cos(a) * F.MAXV * (d > 250 ? 1 : 0.7), vy: Math.sin(a) * F.MAXV * (d > 250 ? 1 : 0.7) }, sm = simulate(g, c);
+        if (sm.rec.first === 'ball' && !sm.w.goal && !comete(c)) return cb(c);
+      }
+      // nenhuma jogada limpa: toque fraco, que só encosta e não é falta
+      mv.lob = mv.extreme = false;
+      for (var f = 0; f < 6 && comete(mv); f++) { mv.vx *= 0.7; mv.vy *= 0.7; }
+      cb(mv);
+    }
+    function comete(mv) {
+      return (p.limpo > 1 ? [0, -0.02, 0.02] : [0]).some(function (a) { return simulate(g, tilt(mv, a)).rec.first === 'opp'; });
     }
     setTimeout(chunk, 0);
   }
@@ -244,30 +272,88 @@ FB.AI = (function () {
     if (g.noDirect && g.noDirect()) return false;   // lateral/escanteio: não pode direto ao gol
     var dgoal = t === 0 ? W - ball.x : ball.x;
     var gx = goalX(t), gdx = gx - ball.x, gdy = H / 2 - ball.y, gl = Math.hypot(gdx, gdy) || 1;
-    var shooter = w.bodies.some(function (b) {
+    var alc = 1;   // com a estrela por perto, dá para chutar de mais longe
+    var shooter = w.bodies.filter(function (b) {
       if (b.isBall || b.team !== t) return false;
       var dx = ball.x - b.x, dy = ball.y - b.y, d = Math.hypot(dx, dy) || 1;
-      return d < 280 && (dx * gdx + dy * gdy) / (d * gl) > 0.45;
-    });
+      var ok = d < 280 * forca(b) && (dx * gdx + dy * gdy) / (d * gl) > 0.45;
+      if (ok) alc = Math.max(alc, forca(b));
+      return ok;
+    }).length;
     if (!shooter) return false;
+    var ann = p.ann * alc * alc;
     if (Math.random() < p.skipAnn) return false;
     if (p.smart && g.touches < 2) {
       // ainda tem toque sobrando: só chuta se tiver chance de verdade; senão procura posição melhor
-      return dgoal < p.ann * 1.3 && shotChance(g, w, t) >= 0.4;
+      return dgoal < ann * 1.3 && shotChance(g, w, t) >= 0.4;
     }
-    if (dgoal < p.ann) return true;
-    if (g.touches === 2 && dgoal < p.ann * 1.5) return true;
+    if (dgoal < ann) return true;
+    if (g.touches === 2 && dgoal < ann * 1.5) return true;
     return false;
   }
 
+  // chutes que o adversário tem agora e que entrariam sem goleiro: [{ peso, pts: caminho da bola perto do gol }]
+  function chutes(g, def) {
+    var w0 = g.world, t = 1 - def, gx = goalX(t), dir = dirOf(t), ball = w0.ball, nome = t === 0 ? 'R' : 'L', out = [];
+    var quem = g.penaltyKicker ? [g.penaltyKicker] : w0.bodies.filter(function (b) { return !b.isBall && b.team === t; })
+      .sort(function (a, b) { return dist(a, ball) - dist(b, ball); }).filter(function (b, i) { return i < 3 || forca(b) > 1; });
+    quem.forEach(function (b) {
+      var d = dist(b, ball), fo = forca(b);
+      if (d > 420 * fo) return;
+      [F.GY1 + 13, F.GY1 + 40, H / 2, F.GY2 - 40, F.GY2 - 13].forEach(function (y) {
+        var dx = gx + dir * 12 - ball.x, dy = y - ball.y, dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+        var ux = ball.x - dx * (b.r + ball.r) - b.x, uy = ball.y - dy * (b.r + ball.r) - b.y, ul = Math.hypot(ux, uy);
+        if (ul < 1 || (ux * dx + uy * dy) / ul < 0.3) return;
+        [false, true].forEach(function (lob) {
+          var w = w0.clone(), s = w.bodies[w0.bodies.indexOf(b)], pts = [], tocou = false, falta = false;
+          w.goal = null; w.out = null; w.keepers[def] = null;
+          w.onContact = function (a, c) {
+            if (typeof c === 'string' || tocou) return;
+            if ((a === s && c.isBall) || (c === s && a.isBall)) { tocou = true; if (lob) FB.applyLob(w.ball); }
+            else if ((a === s && c.team === def) || (c === s && a.team === def)) falta = true;
+          };
+          var v = FB.boostVel(ux / ul * F.MAXV, uy / ul * F.MAXV, false);
+          s.vx = v.vx * fo; s.vy = v.vy * fo;
+          for (var n = 0; n < 400 && !w.goal && !w.out && !falta; n++) {
+            w.step(1 / 200);
+            if (Math.abs(w.ball.x - gx) < 70) pts.push([w.ball.x, w.ball.y]);
+            if (n % 20 === 19 && !w.moving()) break;
+          }
+          if (w.goal === nome && !falta) out.push({ peso: 1 / (1 + d / 150), pts: pts });
+        });
+      });
+    });
+    return out;
+  }
+
   // onde a IA coloca o goleiro quando o adversário pede "Prepare-se"
-  function keeperSpot(g, def) {
+  // cabe(p): devolve a posição dentro da pequena área, ou null se um botão ou a bola estiver no lugar
+  function keeperSpot(g, def, cabe) {
     var p = P[g.cfg.diff] || P.medio, ball = g.world.ball;
     var gl = def === 0 ? 0 : W, side = def === 0 ? 1 : -1;
-    var kx = gl + side * (p.smart ? 32 : 16);
-    var tt = (kx - gl) / ((ball.x - gl) || 1);
-    var y = H / 2 + (ball.y - H / 2) * tt + gauss() * p.kErr;
-    return { x: kx, y: y };
+    function naLinha(d) {   // na reta entre a bola e o meio do gol
+      d = fundo(d, ball, gl);
+      return { x: gl + side * d, y: H / 2 + (ball.y - H / 2) * (d / (Math.abs(ball.x - gl) || 1)) };
+    }
+    var pos = naLinha(16);
+    if (p.gol) {
+      // do médio para cima: estuda os chutes possíveis e fica onde fecha mais deles
+      var ch = chutes(g, def), bv = -1e9;
+      p.gol.forEach(function (d) {
+        var meio = naLinha(d);
+        for (var y = F.GY1 + 6; y <= F.GY2 - 6; y += 4) {
+          var c = cabe({ x: meio.x, y: y }); if (!c) continue;
+          var v = -Math.abs(c.y - meio.y) * 0.004;
+          ch.forEach(function (s) {
+            var perto = 1e9;
+            s.pts.forEach(function (q) { if (Math.abs(q[0] - c.x) < F.KHX + F.BALLR) perto = Math.min(perto, Math.abs(q[1] - c.y)); });
+            if (perto < F.KHY + F.BALLR - 3) v += s.peso * (1 + 0.2 * (1 - perto / 36));
+          });
+          if (v > bv) { bv = v; pos = c; }
+        }
+      });
+    }
+    return cabe({ x: pos.x, y: pos.y + gauss() * p.kErr }) || cabe(pos);
   }
 
   function thinkTime(g) { return (P[g.cfg.diff] || P.medio).think; }

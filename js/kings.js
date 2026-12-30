@@ -9,6 +9,7 @@ FB.Kings = (function () {
   var REGRAS = {
     amarelo: 850, vermelho: 1250,        // velocidade da batida que vira cartão
     minAmarelo: 2, minVermelho: 5,       // minutos fora
+    forcaEstrela: 1.3,                   // o toque da estrela sai 30% mais forte
     minCarta: 4,                         // duração do Gol x2 e da Suspensão
     tempoShootout: 15,                   // segundos para finalizar (pessoa)
     cobrancas: 3,                        // shootouts por time antes das alternadas
@@ -27,7 +28,7 @@ FB.Kings = (function () {
   var CARTAS = {
     x2: { nome: 'Gol x2', icone: '✌️', txt: 'Seus gols valem 2 por 4 minutos.' },
     suspensao: { nome: 'Suspensão', icone: '⛔', txt: 'O adversário perde 1 botão por 4 minutos.' },
-    estrela: { nome: 'Jogador Estrela', icone: '⭐', txt: 'O primeiro gol do botão com a estrela vale 2.' },
+    estrela: { nome: 'Jogador Estrela', icone: '⭐', txt: 'O botão brilha, toca 30% mais forte e o primeiro gol dele vale 2.' },
     penalti: { nome: 'Pênalti', icone: '🎯', txt: 'Cobrança imediata para você.' },
     shootout: { nome: 'Shootout', icone: '⚡', txt: 'Você sai do meio-campo sozinho contra o goleiro.' },
     inverso: { nome: 'Pênalti Inverso', icone: '🔄', txt: 'O adversário cobra. Se errar, o gol é seu!' },
@@ -68,6 +69,8 @@ FB.Kings = (function () {
   }
   function alvo(t) { return Math.max(1, limite() - fora(t).length); }
   function estrela(t) { var e = K.efeitos.filter(function (x) { return x.tipo === 'estrela' && x.t === t; })[0]; return e ? e.num : 0; }
+  function ehEstrela(b) { return !!K.efeitos && !b.isBall && b.team >= 0 && b.num === estrela(b.team); }
+  function forca(b) { return ehEstrela(b) ? REGRAS.forcaEstrela : 1; }
   function numeros(t) {
     var f = fora(t), l = [2, 3, 4, 5, 6, 7].filter(function (n) { return f.indexOf(n) < 0; });
     var e = estrela(t);
@@ -269,7 +272,7 @@ FB.Kings = (function () {
       var e = linha(t).sort(perto)[0];
       K.efeitos = K.efeitos.filter(function (x) { return !(x.tipo === 'estrela' && x.t === t); });
       K.efeitos.push({ tipo: 'estrela', t: t, num: e.num });
-      aviso('JOGADOR ESTRELA', nome + ' · o próximo gol do botão ' + e.num + ' vale 2');
+      aviso('JOGADOR ESTRELA', nome + ' · botão ' + e.num + ': 30% mais força e o próximo gol vale 2');
     }
     segue();
   }
@@ -441,6 +444,22 @@ FB.Kings = (function () {
     var falta = Math.pow(1 - Math.max(0, u), 3);
     return (b.y < H / 2 ? -(b.y + F.M - b.r) : H + F.M - b.r - b.y) * falta;
   }
+  // luz dourada com raios girando embaixo do Jogador Estrela
+  function brilho(ctx, b) {
+    if (!ehEstrela(b)) return;
+    var s = performance.now() / 1000, p = 0.5 + 0.5 * Math.sin(s * 5), r = b.r, i, a;
+    ctx.save(); ctx.translate(b.x, b.y + entrada(b));
+    var g = ctx.createRadialGradient(0, 0, r * 0.8, 0, 0, r * (2.1 + 0.3 * p));
+    g.addColorStop(0, 'rgba(255,240,150,.95)'); g.addColorStop(0.4, 'rgba(255,196,30,.55)'); g.addColorStop(1, 'rgba(255,170,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,250,205,' + (0.55 + 0.35 * p) + ')';
+    for (i = 0; i < 8; i++) {
+      a = s * 0.9 + i * Math.PI / 4; var l = r * (i % 2 ? 1.6 : 2);
+      ctx.beginPath(); ctx.moveTo(Math.cos(a - 0.13) * r, Math.sin(a - 0.13) * r); ctx.lineTo(Math.cos(a) * l, Math.sin(a) * l); ctx.lineTo(Math.cos(a + 0.13) * r, Math.sin(a + 0.13) * r); ctx.fill();
+    }
+    ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r + 3 + 1.5 * p, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
   function marca(ctx, b, rot) {
     var s = b.pres ? '👑' : b.num === estrela(b.team) ? '⭐' : '';
     if (!s) return;
@@ -467,7 +486,7 @@ FB.Kings = (function () {
   return {
     init: init, inicio: inicio, fechar: fechar, pontos: pontos, tick: tick, valor: valor, anotaGol: anotaGol, corCartao: corCartao, cartao: cartao,
     acabou: function () { return K.fim; }, ouro: function () { return K.ouro; }, iaCarta: iaCarta, forcaChute: forcaChute,
-    resolveCobranca: resolveCobranca, fimCobranca: fimCobranca, hud: hud, entrada: entrada, marca: marca, bola: bola, vibra: vibra,
+    resolveCobranca: resolveCobranca, fimCobranca: fimCobranca, hud: hud, entrada: entrada, forca: forca, brilho: brilho, marca: marca, bola: bola, vibra: vibra,
     REGRAS: REGRAS, CARTAS: CARTAS, abre: abre, estado: function () { return K; }   // estado: usado nos testes
   };
 })();

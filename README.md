@@ -80,7 +80,7 @@ Cada time recebe **3 cartas viradas para baixo**. Você só descobre qual é dep
 |---|---|
 | ✌️ **Gol x2** | Seus gols valem 2 por 4 minutos |
 | ⛔ **Suspensão** | O adversário perde 1 botão por 4 minutos |
-| ⭐ **Jogador Estrela** | O primeiro gol do botão com a estrela vale 2 |
+| ⭐ **Jogador Estrela** | O botão brilha, toca 30% mais forte e o primeiro gol dele vale 2 |
 | 🎯 **Pênalti** | Cobrança imediata |
 | ⚡ **Shootout** | Você sai do meio-campo sozinho contra o goleiro |
 | 🔄 **Pênalti Inverso** | O adversário cobra; se errar, o gol é seu |
