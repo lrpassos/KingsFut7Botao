@@ -17,6 +17,15 @@ body { background: radial-gradient(ellipse at 50% 30%, #17344f 0%, #0c1c30 55%, 
 .action.prep { background: linear-gradient(#ffe08a, #dc9f26); color: #1d1200; }
 .action.lob.on { background: linear-gradient(#8fe0ff, #2398cc); border-color: #d8f4ff; }
 .action.cartas { background: linear-gradient(#24507a, #10263d); border: 2px solid var(--neon); color: #ffe9b0; }
+/* botão das cartas: maior que os outros, em qualquer tela */
+#btnCartas { font-size: 21px; padding: 16px 28px; min-height: 64px; box-shadow: 0 0 16px rgba(240,192,78,.45), 0 4px 0 rgba(0,0,0,.35); }
+#btnCartas i { font-style: normal; font-size: 1.35em; line-height: 1; vertical-align: -.08em; }
+body.side-hud #btnCartas { font-size: 21px; padding: 18px 10px; }
+body.side-actions .side-right #btnCartas { font-size: 16px; padding: 12px 2px; min-height: 104px; }
+body.side-actions #btnCartas i, body.phone #btnCartas i { display: block; font-size: 1.9em; margin-bottom: 3px; }
+body.phone .hud-bottom #btnCartas { flex: 1.5 1 0; max-width: 220px; font-size: 17px; padding: 6px 4px; }
+/* celular deitado: pouca altura, então o desenho fica ao lado do texto */
+@media (max-height: 460px) { body.phone .hud-bottom #btnCartas { min-height: 56px; white-space: nowrap; } body.phone #btnCartas i { display: inline; font-size: 1.35em; } }
 .sb-score small { font-weight: 800; color: #ffe08a; font-size: 11px; }
 .fase-dobro .sb-score { box-shadow: 0 0 18px #ffb400; border-color: #ffd767; }
 #goalBanner em { color: #ffd34d; }
@@ -113,3 +122,8 @@ body.phone #efeitos span { font-size: 10px; padding: 2px 5px; }
 #camp .tie .disco { margin-right: 2px; }
 /* tela média: só a sigla no placar, para o nome comprido não encostar no relógio */
 @media (max-width: 960px) { .sb-full { display: none; } }
+
+/* nome do presidente */
+#presNome { flex: 1 1 200px; min-width: 0; max-width: 320px; min-height: 44px; font: inherit; font-size: 16px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--edge); background: rgba(0,0,0,.35); color: #fff; user-select: text; -webkit-user-select: text; }
+#presNome:focus-visible { outline: 3px solid #ffe14d; outline-offset: 1px; }
+.pres { display: block; font-size: 13px; font-weight: 700; color: #ffe08a; overflow-wrap: anywhere; }

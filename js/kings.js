@@ -255,7 +255,7 @@ FB.Kings = (function () {
     if (id === 'penalti') return cobra([{ tipo: 'penalti', kicker: t }]);
     if (id === 'shootout') return cobra([{ tipo: 'shootout', kicker: t }]);
     if (id === 'presidente') {
-      aviso('👑 PRESIDENTE', nome + ' cobra; depois o adversário responde');
+      aviso('👑 PRESIDENTE', (FB.Pres.de(t) ? FB.Pres.de(t) + ' cobra pelo ' + nome : nome + ' cobra') + '; depois o adversário responde');
       return cobra([{ tipo: 'penalti', kicker: t, pres: true }, { kicker: o, pres: true, resposta: true }]);
     }
     if (id === 'inverso') return cobra([{ tipo: 'penalti', kicker: o, inverso: true }]);
@@ -326,7 +326,7 @@ FB.Kings = (function () {
     if (!c.resposta) return monta(c);
     if (!G.human[c.kicker]) { c.tipo = Math.random() < 0.6 ? 'penalti' : 'shootout'; return monta(c); }
     opcoes('Resposta do ' + G.teams[c.kicker].name, 'Como você quer responder?', [
-      { txt: '👑 Pênalti', sub: 'O seu presidente cobra.', fn: function () { c.tipo = 'penalti'; monta(c); } },
+      { txt: '👑 Pênalti', sub: (FB.Pres.de(c.kicker) ? 'O presidente ' + FB.Pres.de(c.kicker) : 'O seu presidente') + ' cobra.', fn: function () { c.tipo = 'penalti'; monta(c); } },
       { txt: '⚡ Shootout', sub: 'Sai do meio-campo contra o goleiro.', fn: function () { c.tipo = 'shootout'; monta(c); } }
     ]);
   }
@@ -374,7 +374,7 @@ FB.Kings = (function () {
       anotaGol(dono, antes);
     }
     var bn = $('goalBanner');
-    bn.innerHTML = (gol ? 'GOL!' + (val > 1 ? ' <em>x2</em>' : '') : ok ? 'NÃO VALE!' : 'PERDEU!') + '<small>' + (msg ? msg + ' ' : '') + (gol ? 'Gol do ' + G.teams[dono].name : c.inverso ? 'Inverso: o gol não conta' : G.teams[c.kicker].name) + '</small>';
+    bn.innerHTML = (gol ? 'GOL!' + (val > 1 ? ' <em>x2</em>' : '') : ok ? 'NÃO VALE!' : 'PERDEU!') + '<small>' + (msg ? msg + ' ' : '') + (gol ? 'Gol do ' + (c.pres && FB.Pres.de(dono) ? 'presidente ' + FB.Pres.de(dono) : G.teams[dono].name) : c.inverso ? 'Inverso: o gol não conta' : G.teams[c.kicker].name) + '</small>';
     bn.style.setProperty('--c1', G.teams[gol ? dono : c.kicker].colors[0]);
     bn.classList.remove('hidden'); $('toast').classList.remove('show');
     if (gol) { S.goal(); A.confetti(c.kicker === 0 ? 'R' : 'L', dono); vibra([60, 40, 120]); } else S.whistle('short');
@@ -433,7 +433,8 @@ FB.Kings = (function () {
     if (!K.fase) return;
     var b = $('btnCartas'), t = G.turn, ok = G.human[t] && !G.aiBusy && podeCarta(t);
     b.classList.toggle('hidden', !ok);
-    b.textContent = '🃏 Cartas (' + fechadas(t).length + ')';
+    var tx = '<i>🃏</i> Cartas (' + fechadas(t).length + ')';
+    if (b.dataset.tx !== tx) { b.dataset.tx = tx; b.innerHTML = tx; }
     painel();
   }
   // botão entrando em campo: vem da lateral mais perto até o lugar dele, em 1,1 s (só no desenho)

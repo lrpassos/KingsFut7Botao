@@ -110,6 +110,8 @@
         <button id="btnFullMenu" class="ghost fs-btn">⛶ Tela cheia</button>
       </div>
       <section class="opts">
+        <div class="row"><label for="presNome">👑 Nome do presidente</label>
+          <input type="text" id="presNome" maxlength="18" autocomplete="off" placeholder="Presidente do seu time"></div>
         <div class="row"><label>Dificuldade da CPU</label>
           <div class="seg" id="optDiff"><button data-v="facil">Fácil</button><button data-v="medio">Médio</button><button data-v="dificil">Difícil</button><button data-v="super">Muito difícil</button></div></div>
         <div class="row"><label>Duração (bola rolando)</label>
@@ -119,7 +121,7 @@
       <section id="campos"></section>
       <div class="play-row menor sorteio"><button id="btnSortear" class="ghost">🎲 Sortear outros times</button></div>
       <section class="pickers"><div class="picker" id="picker0"></div><div class="vs">VS</div><div class="picker" id="picker1"></div></section>
-      <p class="foot">Protótipo 0.4 · times sorteados, nomes inventados</p>
+      <p class="foot">Protótipo 0.5 · times sorteados, nomes inventados</p>
     </div>
   </div>
 
@@ -194,6 +196,7 @@
   <script src="js/ai.js"></script>
   <script src="js/game.js"></script>
   <script src="js/kings.js"></script>
+  <script src="js/presidente.js"></script>
   <script src="js/menu.js"></script>
   <script src="js/campeonato.js"></script>
   <script src="js/cafe.js"></script>

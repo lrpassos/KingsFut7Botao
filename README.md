@@ -84,7 +84,7 @@ Cada time recebe **3 cartas viradas para baixo**. Você só descobre qual é dep
 | 🎯 **Pênalti** | Cobrança imediata |
 | ⚡ **Shootout** | Você sai do meio-campo sozinho contra o goleiro |
 | 🔄 **Pênalti Inverso** | O adversário cobra; se errar, o gol é seu |
-| 👑 **Pênalti do Presidente** | Você cobra e depois o adversário responde |
+| 👑 **Pênalti do Presidente** | Você cobra e depois o adversário responde. O nome do seu presidente é escolhido no menu |
 | 🃏 **Coringa** | Escolha qualquer carta ou roube uma do adversário |
 
 ## 🏟️ Oito campos
@@ -138,10 +138,20 @@ Sem framework, sem compilação e sem biblioteca. **Rodar no computador:** baixe
 | `js/render.js` | Desenho dos campos, botões e torcida |
 | `js/audio.js` e `js/bateria.js` | Sons e bateria |
 | `js/menu.js` | Menu |
+| `js/presidente.js` | Nome do presidente do seu time |
 | `js/cafe.js` e `pix-qr.svg` | Cafezinho do Craque (Pix) |
 | `docs/` | Imagens deste README |
 
 </details>
+
+## 🤝 Entre para a torcida
+
+O Kings Fut7 Botão é de graça, sem propaganda, e feito nas horas vagas por quem cresceu jogando botão. Se ele rendeu uma boa partida aí na sua casa, dá para ajudar o time a continuar em campo:
+
+- ☕ **[Pague um cafezinho por Pix](#-cafezinho-do-craque)**, com o valor que quiser.
+- 📣 **Chame um amigo para jogar**: é só mandar o link [kingsfut7botao.vercel.app](https://kingsfut7botao.vercel.app/).
+
+Cada café vira carta nova, campo novo e menos bola na trave. **Valeu, craque!** 👑
 
 ---
 

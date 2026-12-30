@@ -5,7 +5,7 @@ FB.AI = (function () {
 
   var P = {
     facil:   { nA: 0.13,  nP: 0.22, frac: 0.35, top: 6, kErr: 55, ann: 240, skipAnn: 0.35, think: 750, noLob: true },
-    medio:   { nA: 0.055, nP: 0.10, frac: 0.6,  top: 3, kErr: 14, ann: 320, skipAnn: 0.1,  think: 650, gol: [16, 26] },
+    medio:   { nA: 0.062, nP: 0.10, frac: 0.6,  top: 3, kErr: 22, ann: 320, skipAnn: 0.1,  think: 650, gol: [16, 26] },
     dificil: { nA: 0.024, nP: 0.05, frac: 0.85, top: 1, kErr: 6,  ann: 380, skipAnn: 0,    think: 550, gol: [16, 26, 36], limpo: 1, smart: true, look: 4, robust: 6 },
     super:   { nA: 0.009, nP: 0.02, frac: 1,    top: 1, kErr: 2,  ann: 430, skipAnn: 0,    think: 500, gol: [16, 26, 36, 45], limpo: 2, smart: true, expert: true, look: 8, robust: 10 }
   };
