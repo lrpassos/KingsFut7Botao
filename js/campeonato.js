@@ -82,7 +82,7 @@ FB.Camp = (function () {
     $('menu').classList.add('hidden'); el.classList.remove('hidden');
     if (!C) {
       var t = FB.TEAMS.kings[FB.Menu.cfg().teams[0]];
-      h += '<div class="nextmatch"><div class="nm-teams">Você joga com o ' + esc(t.name) + '</div><p>8 times em 2 grupos. Os 2 melhores de cada grupo vão à semifinal. São de 3 a 5 jogos seus, cada um num campo diferente.</p>' +
+      h += '<div class="nextmatch"><div class="nm-teams">Você joga com o ' + esc(t.name) + '</div><p>👕 Quer outro time? Volte ao menu e escolha em <b>Seu time</b>, na primeira página, antes de começar.</p><p>8 times em 2 grupos. Os 2 melhores de cada grupo vão à semifinal. São de 3 a 5 jogos seus, cada um num campo diferente.</p>' +
         '<p>Vitória vale 3 pontos; nos shootouts, 2 para quem ganha e 1 para quem perde.</p><button class="big" id="cpNovo">Começar</button></div>';
     } else {
       var x = meu(), NOMES = ['1ª rodada', '2ª rodada', '3ª rodada', 'Semifinal', 'Final'];

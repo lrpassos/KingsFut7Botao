@@ -160,10 +160,19 @@ FB.Kings = (function () {
     vibra(40);
     clearTimeout(aviso.t); aviso.t = setTimeout(function () { el.classList.add('hidden'); }, 2600);
   }
+  // sorteia 1, 2 ou 3, sem repetir o resultado da partida anterior (guardado no aparelho)
+  var ultimoDado = 0;
+  try { ultimoDado = Number(localStorage.getItem('k7-dado')) || 0; } catch (e) { }
+  function sorteiaDado() {
+    var faces = [1, 2, 3].filter(function (n) { return n !== ultimoDado; });
+    ultimoDado = faces[Math.floor(Math.random() * faces.length)];
+    try { localStorage.setItem('k7-dado', ultimoDado); } catch (e) { }
+    return ultimoDado;
+  }
   function rolaDado() {
     larga(); G.state = 'wait'; G.world.stopAll(); G.updateHUD();
     S.whistle('end');
-    K.dado = 1 + Math.floor(Math.random() * 3);
+    K.dado = sorteiaDado();
     var el = $('dado'), cubo = $('cubo');
     $('dadoTxt').textContent = 'Fim do 1º tempo. O dado decide como começa o 2º…';
     $('cena').className = 'cena'; cubo.className = ''; el.classList.remove('hidden'); void cubo.offsetWidth;

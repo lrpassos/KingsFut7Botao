@@ -112,6 +112,8 @@
       <section class="opts">
         <div class="row"><label for="presNome">👑 Nome do presidente</label>
           <input type="text" id="presNome" maxlength="18" autocomplete="off" placeholder="Presidente do seu time"></div>
+        <div class="row"><label for="presNome2">👑 Presidente do Jogador 2</label>
+          <input type="text" id="presNome2" maxlength="18" autocomplete="off" placeholder="Opcional, só com 2 jogadores"></div>
         <div class="row"><label>Dificuldade da CPU</label>
           <div class="seg" id="optDiff"><button data-v="facil">Fácil</button><button data-v="medio">Médio</button><button data-v="dificil">Difícil</button><button data-v="super">Muito difícil</button></div></div>
         <div class="row"><label>Duração (bola rolando)</label>
@@ -121,7 +123,7 @@
       <section id="campos"></section>
       <div class="play-row menor sorteio"><button id="btnSortear" class="ghost">🎲 Sortear outros times</button></div>
       <section class="pickers"><div class="picker" id="picker0"></div><div class="vs">VS</div><div class="picker" id="picker1"></div></section>
-      <p class="foot">Protótipo 0.5 · times sorteados, nomes inventados</p>
+      <p class="foot">Protótipo 0.6 · times sorteados, nomes inventados</p>
     </div>
   </div>
 
@@ -159,7 +161,7 @@
         <li><b>36' em diante:</b> empate vai para os <b>shootouts</b>. Se alguém está na frente, é <b>Matchball</b>: começa com 5 de linha e sai um por minuto. O líder vence com 1 gol; se o outro empatar, o próximo gol decide. No minuto 41 acaba: vence quem está na frente, e empate vai para os shootouts.</li>
         <li><b>Shootout:</b> um botão contra o goleiro, saindo do meio, com 3 toques e 15 segundos.</li>
         <li><b>Falta</b> é bater forte no adversário antes da bola. Muito forte dá <b>amarelo</b> (2 min fora) ou <b>vermelho</b> (5 min). No Matchball, amarelo vira shootout e vermelho vira pênalti para o adversário.</li>
-        <li><b>Campeonato:</b> 2 grupos de 4, semifinal e final. Vitória vale 3 pontos; nos shootouts, 2 para quem ganha e 1 para quem perde. Se sair no meio de um jogo, ele não conta e pode ser jogado de novo.</li>
+        <li><b>Campeonato:</b> escolha o seu time na primeira página, em <b>Seu time</b>, e toque em Campeonato. São 2 grupos de 4, semifinal e final. Vitória vale 3 pontos; nos shootouts, 2 para quem ganha e 1 para quem perde. Se sair no meio de um jogo, ele não conta e pode ser jogado de novo.</li>
       </ul>
       <button id="btnHelpClose" class="big">Entendi</button>
     </div>

@@ -732,8 +732,7 @@ FB.Game = (function () {
     title += so ? ' (nos shootouts)' : FB.Kings.ouro() ? ' (gol de ouro)' : ' (no Matchball)';
     $('overTitle').textContent = title;
     var pts = so ? [2, 1] : [3, 0];   // vencedor, perdedor
-    var pres = FB.Pres.de(0);
-    $('overScore').innerHTML = '<span>' + G.teams[0].name + (pres ? '<small class="pres">👑 ' + pres + '</small>' : '') + '</span><b>' + G.score[0] + ' × ' + G.score[1] + '</b><span>' + G.teams[1].name + '</span>' +
+    $('overScore').innerHTML = '<span>' + G.teams[0].name + FB.Pres.selo(FB.Pres.de(0)) + '</span><b>' + G.score[0] + ' × ' + G.score[1] + '</b><span>' + G.teams[1].name + FB.Pres.selo(FB.Pres.de(1)) + '</span>' +
       (so ? '<div class="pens">Shootouts: ' + so.goals[0] + ' × ' + so.goals[1] + '</div>' : '') +
       '<div class="pens">Pontos: ' + G.teams[0].short + ' ' + pts[win === 0 ? 0 : 1] + ' · ' + G.teams[1].short + ' ' + pts[win === 1 ? 0 : 1] + '</div>';
     FB.Bateria.parar();

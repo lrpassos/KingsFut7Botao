@@ -124,6 +124,6 @@ body.phone #efeitos span { font-size: 10px; padding: 2px 5px; }
 @media (max-width: 960px) { .sb-full { display: none; } }
 
 /* nome do presidente */
-#presNome { flex: 1 1 200px; min-width: 0; max-width: 320px; min-height: 44px; font: inherit; font-size: 16px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--edge); background: rgba(0,0,0,.35); color: #fff; user-select: text; -webkit-user-select: text; }
-#presNome:focus-visible { outline: 3px solid #ffe14d; outline-offset: 1px; }
+#presNome, #presNome2 { flex: 1 1 200px; min-width: 0; max-width: 320px; min-height: 44px; font: inherit; font-size: 16px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--edge); background: rgba(0,0,0,.35); color: #fff; user-select: text; -webkit-user-select: text; }
+#presNome:focus-visible, #presNome2:focus-visible { outline: 3px solid #ffe14d; outline-offset: 1px; }
 .pres { display: block; font-size: 13px; font-weight: 700; color: #ffe08a; overflow-wrap: anywhere; }

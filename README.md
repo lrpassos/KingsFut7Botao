@@ -84,7 +84,7 @@ Cada time recebe **3 cartas viradas para baixo**. Você só descobre qual é dep
 | 🎯 **Pênalti** | Cobrança imediata |
 | ⚡ **Shootout** | Você sai do meio-campo sozinho contra o goleiro |
 | 🔄 **Pênalti Inverso** | O adversário cobra; se errar, o gol é seu |
-| 👑 **Pênalti do Presidente** | Você cobra e depois o adversário responde. O nome do seu presidente é escolhido no menu |
+| 👑 **Pênalti do Presidente** | Você cobra e depois o adversário responde. O nome do presidente é escolhido no menu; com 2 jogadores, cada time pode ter o seu |
 | 🃏 **Coringa** | Escolha qualquer carta ou roube uma do adversário |
 
 ## 🏟️ Oito campos
@@ -92,6 +92,8 @@ Cada time recebe **3 cartas viradas para baixo**. Você só descobre qual é dep
 <img src="docs/campos.jpg" alt="Os campos preto, verde, estádio, dourado, azul, roxo, vermelho e gelo" width="100%">
 
 ## 🏆 Campeonato
+
+> 👕 **Antes de começar, escolha o seu time na primeira página**, no quadro **Seu time**. Depois toque em **🏆 Campeonato**: é com ele que você joga até o fim.
 
 Oito times em 2 grupos, semifinal e final, cada jogo num campo diferente. Vitória vale **3 pontos**; nos shootouts, **2** para quem ganha e **1** para quem perde. O progresso fica salvo no aparelho.
 
@@ -138,7 +140,7 @@ Sem framework, sem compilação e sem biblioteca. **Rodar no computador:** baixe
 | `js/render.js` | Desenho dos campos, botões e torcida |
 | `js/audio.js` e `js/bateria.js` | Sons e bateria |
 | `js/menu.js` | Menu |
-| `js/presidente.js` | Nome do presidente do seu time |
+| `js/presidente.js` | Nome dos presidentes |
 | `js/cafe.js` e `pix-qr.svg` | Cafezinho do Craque (Pix) |
 | `docs/` | Imagens deste README |
 
@@ -146,7 +148,7 @@ Sem framework, sem compilação e sem biblioteca. **Rodar no computador:** baixe
 
 ## 🤝 Entre para a torcida
 
-O Kings Fut7 Botão é de graça, sem propaganda, e feito nas horas vagas por quem cresceu jogando botão. Se ele rendeu uma boa partida aí na sua casa, dá para ajudar o time a continuar em campo:
+O Kings Fut7 Botão é de graça, sem propaganda, e feito nas horas vagas por quem é apaixonado por futebol de botão. Se ele rendeu uma boa partida aí na sua casa, dá para ajudar o time a continuar em campo:
 
 - ☕ **[Pague um cafezinho por Pix](#-cafezinho-do-craque)**, com o valor que quiser.
 - 📣 **Chame um amigo para jogar**: é só mandar o link [kingsfut7botao.vercel.app](https://kingsfut7botao.vercel.app/).
@@ -157,7 +159,7 @@ Cada café vira carta nova, campo novo e menos bola na trave. **Valeu, craque!**
 
 <div align="center">
 
-**Feito para quem cresceu jogando botão.** 💛
+**Feito para quem cresceu jogando futebol de botão.** 💛
 
 <sub>Projeto de fã, só para diversão. Times e nomes inventados, sem vínculo com ligas, clubes ou federações.</sub>
 

@@ -26,7 +26,7 @@ FB.Menu = (function () {
     box.innerHTML = '<div class="pk-title">' + (p ? 'Adversário (CPU ou Jogador 2)' : 'Seu time') + '</div><div class="pk-preview"></div><div class="pk-grid"></div><div class="pk-label">Formação no 7×7</div><div class="seg small"></div>';
     var pv = box.querySelector('.pk-preview'), nome = document.createElement('div');
     nome.className = 'pk-name'; nome.textContent = time.name;
-    if (FB.Pres.de(p)) nome.insertAdjacentHTML('beforeend', '<small class="pres">👑 ' + FB.Pres.de(p) + '</small>');
+    nome.insertAdjacentHTML('beforeend', FB.Pres.selo(FB.Pres.nome(p) + (p && FB.Pres.nome(p) ? ' (2 jogadores)' : '')));
     pv.appendChild(disco(time, 58)); pv.appendChild(nome);
     FB.TEAMS.kings.forEach(function (t, i) {
       var b = document.createElement('button'), n = document.createElement('span'), ocupado = cfg.teams[1 - p] === i;
@@ -80,7 +80,7 @@ FB.Menu = (function () {
     $('btnHelpClose').onclick = function () { $('help').classList.add('hidden'); };
     $('btnSortear').onclick = function () { FB.Sound.init(); FB.Sound.click(); FB.sortearTimes(); render(); };
     $('btnReinicia').onclick = function () { FB.Game.start(FB.Game.cfg); };
-    FB.Pres.init(function () { escolha(0); });
+    FB.Pres.init(escolha);
     show();
   }
   return { init: init, show: show, disco: disco, cfg: function () { return cfg; } };
