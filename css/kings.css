@@ -1,0 +1,82 @@
+/* Visual do Kings Fut7: azul-noite e dourado da logo, por cima do estilo do FutebolBotão */
+:root { --neon: #f0c04e; --hot: #f0c04e; --deep: #0a1626; --panel: rgba(9,20,36,.9); --edge: rgba(240,192,78,.38); --azul: #35b6e6; }
+body { background: radial-gradient(ellipse at 50% 30%, #17344f 0%, #0c1c30 55%, #060d18 100%); }
+.screen { background: radial-gradient(ellipse at 50% 0%, #143049 0%, #0c1c2e 50%, #070f1b 100%); }
+.capa { display: block; width: min(560px, 100%); margin: -10px auto -6px; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); }
+.play-row { gap: 14px; flex-wrap: wrap; margin: 0 0 14px; }
+.big { background: linear-gradient(#ffe08a, #dc9f26); color: #1d1200; box-shadow: 0 5px 0 #80570b, 0 10px 24px rgba(0,0,0,.45); }
+.big:active { box-shadow: 0 2px 0 #80570b; }
+.big:disabled { box-shadow: none; }
+.big.azul { background: linear-gradient(#8fe0ff, #2398cc); color: #03202f; box-shadow: 0 5px 0 #0b4e6e, 0 10px 24px rgba(0,0,0,.45); }
+.seg button, .ghost { min-height: 44px; }
+.seg button.on { background: linear-gradient(#ffe08a, #e0a52d); color: #1d1200; border-color: #fff0c0; }
+.seg button, .ghost, .pk-team { background: rgba(120,160,200,.13); }
+.pk-team.on { background: rgba(240,192,78,.16); }
+.opts, .picker { background: rgba(6,14,26,.62); }
+.card { background: linear-gradient(160deg, #1b3a56, #0a1727 60%); grid-auto-rows: max-content; }
+.action.prep { background: linear-gradient(#ffe08a, #dc9f26); color: #1d1200; }
+.action.lob.on { background: linear-gradient(#8fe0ff, #2398cc); border-color: #d8f4ff; }
+.action.cartas { background: linear-gradient(#24507a, #10263d); border: 2px solid var(--neon); color: #ffe9b0; }
+.sb-score small { font-weight: 800; color: #ffe08a; font-size: 11px; }
+.fase-dobro .sb-score { box-shadow: 0 0 18px #ffb400; border-color: #ffd767; }
+#goalBanner em { color: #ffd34d; }
+
+/* efeitos ativos (cartas e cartões) */
+#efeitos { position: absolute; left: 10px; top: 66px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; pointer-events: none; }
+#efeitos span { background: var(--panel); border-left: 5px solid var(--tc, #fff); border-radius: 4px; padding: 3px 8px; font-size: 12px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.phone #efeitos { left: 4px; top: 54px; }
+body.phone.fv #efeitos { top: 104px; flex-direction: row; flex-wrap: wrap; }
+body.phone #efeitos span { font-size: 10px; padding: 2px 5px; }
+
+/* aviso de mudança de fase */
+#aviso { position: absolute; left: 0; right: 0; top: 40%; transform: translateY(-50%); z-index: 6; text-align: center; padding: 14px 10px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(6,14,26,.94) 22% 78%, transparent); animation: aviso 2.6s ease both; }
+#aviso b { display: block; font: italic 700 clamp(34px, 8vw, 74px)/1 var(--tech); color: #ffd767; }
+#aviso span { font-weight: 700; font-size: 15px; }
+@keyframes aviso { 0% { opacity: 0; transform: translate(-60px, -50%); } 12%, 85% { opacity: 1; transform: translate(0, -50%); } 100% { opacity: 0; transform: translate(60px, -50%); } }
+
+/* cartões no juiz */
+.ref-text b.cartao { display: block; width: max-content; margin-top: 6px; font-size: 16px; letter-spacing: 0; text-shadow: none; padding: 3px 10px; border-radius: 4px; font-style: normal; }
+.ref-text b.amarelo { background: #ffd400; color: #1d1500; }
+.ref-text b.vermelho { background: #d6182b; color: #fff; }
+
+/* cartas secretas */
+#cartas .card { width: min(560px, 100%); text-align: center; }
+#cartas p { margin: 0; font-size: 14px; opacity: .85; }
+.mao { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.carta { padding: 0; background: none; perspective: 900px; aspect-ratio: 5 / 7; max-height: 46vh; width: 100%; opacity: 1 !important; }
+.vira { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.3, 1.3, .5, 1); }
+.virada .vira { transform: rotateY(180deg); }
+.lado { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 12px; border: 2px solid var(--neon); }
+.verso { background: repeating-linear-gradient(45deg, #10263d 0 9px, #16324e 9px 18px); }
+.verso img { width: 74%; border-radius: 50%; }
+.carta:not(:disabled):hover .verso { box-shadow: 0 0 18px rgba(240,192,78,.7); }
+.frente { background: linear-gradient(#fff7df, #f0cf7c); color: #1d1200; }
+.frente.atras { transform: rotateY(180deg); }
+.frente i { font-size: clamp(26px, 8vw, 46px); font-style: normal; line-height: 1; }
+.frente b { font-size: clamp(13px, 3.4vw, 18px); line-height: 1.1; }
+.frente small { font-size: clamp(10px, 2.6vw, 13px); line-height: 1.2; }
+.usada { filter: grayscale(1) brightness(.6); }
+.escolhas { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.escolhas button small { display: block; font: 500 12px/1.25 system-ui, sans-serif; opacity: .85; margin-top: 3px; }
+
+/* dado */
+#dado { align-content: center; gap: 40px; }
+#dado p { font-size: 20px; font-weight: 800; text-align: center; margin: 0; }
+#dado p b { color: #ffd767; font-size: 30px; }
+.cena { width: 130px; height: 130px; perspective: 700px; }
+#cubo { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+#cubo i { position: absolute; inset: 0; display: grid; place-items: center; font: 700 80px/1 var(--tech); color: #1d1200; background: linear-gradient(#ffe9a8, #e0a52d); border: 3px solid #fff3cf; border-radius: 16px; }
+#cubo i:nth-child(1) { transform: translateZ(65px); }
+#cubo i:nth-child(2) { transform: rotateY(90deg) translateZ(65px); }
+#cubo i:nth-child(3) { transform: rotateX(90deg) translateZ(65px); }
+#cubo i:nth-child(4) { transform: rotateY(180deg) translateZ(65px); }
+#cubo i:nth-child(5) { transform: rotateY(-90deg) translateZ(65px); }
+#cubo i:nth-child(6) { transform: rotateX(-90deg) translateZ(65px); }
+#cubo.rola { animation: rola 1.5s cubic-bezier(.15, .6, .25, 1) both; }
+#cubo.f1 { --x: 0deg; --y: 0deg; } #cubo.f2 { --x: 0deg; --y: -90deg; } #cubo.f3 { --x: -90deg; --y: 0deg; }
+@keyframes rola { from { transform: rotateX(1080deg) rotateY(1440deg); } to { transform: rotateX(var(--x)) rotateY(var(--y)); } }
+@media (max-height: 460px) { #cartas .card { padding: 10px 16px; gap: 6px; width: min(640px, 100%); } #cartas h2 { font-size: 20px; } .carta { max-height: none; aspect-ratio: auto; height: 42vh; } .big { padding: 10px 24px; font-size: 17px; } }
+.sorteio { margin: 14px 0 0; }
+#ref.go .ref-card { animation-duration: 1.6s; }
