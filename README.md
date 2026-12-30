@@ -151,6 +151,7 @@ Sem framework, sem compilação e sem biblioteca. **Rodar no computador:** baixe
 O Kings Fut7 Botão é de graça, sem propaganda, e feito nas horas vagas por quem é apaixonado por futebol de botão. Se ele rendeu uma boa partida aí na sua casa, dá para ajudar o time a continuar em campo:
 
 - ☕ **[Pague um cafezinho por Pix](#-cafezinho-do-craque)**, com o valor que quiser.
+- 💬 **[Mande seu recado](https://forms.gle/ca8qq2F17KiicHVs6)**: ideia, elogio ou erro que apareceu. Não precisa de conta nem se identificar.
 - 📣 **Chame um amigo para jogar**: é só mandar o link [kingsfut7botao.vercel.app](https://kingsfut7botao.vercel.app/).
 
 Cada café vira carta nova, campo novo e menos bola na trave. **Valeu, craque!** 👑
