@@ -18,6 +18,31 @@ FB.R = (function () {
   function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
 
   /* ---------- campo ---------- */
+  // chao = piso; faixa = segundo tom; desenho: como o segundo tom aparece; linha = marcações; led = fita da moldura e terço de ataque
+  var CAMPOS = FB.CAMPOS = [
+    { id: 'preto', nome: 'Preto', chao: '#22272e', faixa: '#2b313a', desenho: 'faixas', linha: '#ffffff', led: '#f0c04e' },
+    { id: 'verde', nome: 'Verde', chao: '#1f7d45', faixa: '#1a6c3b', desenho: 'faixas', linha: '#ffffff', led: '#f0c04e' },
+    { id: 'estadio', nome: 'Estádio', chao: '#5f9e2c', faixa: '#72b238', desenho: 'xadrez', linha: '#ffffff', led: '#ffffff' },
+    { id: 'dourado', nome: 'Dourado', chao: '#b87a12', faixa: '#c88a1d', desenho: 'raios', linha: '#fff6dc', led: '#ffe08a' },
+    { id: 'azul', nome: 'Azul', chao: '#1537a8', faixa: '#1c45c4', desenho: 'diagonal', linha: '#ffffff', led: '#35c8ff' },
+    { id: 'roxo', nome: 'Roxo', chao: '#4a1d86', faixa: '#5a289d', desenho: 'aneis', linha: '#ffffff', led: '#ff6ad5' },
+    { id: 'vermelho', nome: 'Vermelho', chao: '#8f1c26', faixa: '#a32631', desenho: 'diagonal', linha: '#ffffff', led: '#ffb347' },
+    { id: 'gelo', nome: 'Gelo', chao: '#9fc3d6', faixa: '#b0d1e1', desenho: 'aneis', linha: '#0c2a44', led: '#35c8ff' }
+  ], campo = CAMPOS[0];
+  function usarCampo(id) { campo = CAMPOS.filter(function (c) { return c.id === id; })[0] || CAMPOS[0]; }
+  function pintaPiso(ctx) {
+    var M = F.M, x, y, i;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(-M, -M, W + 2 * M, H + 2 * M); ctx.clip();
+    ctx.fillStyle = campo.chao; ctx.fillRect(-M, -M, W + 2 * M, H + 2 * M);
+    ctx.fillStyle = ctx.strokeStyle = campo.faixa;
+    if (campo.desenho === 'faixas') for (i = -1; i < 11; i += 2) ctx.fillRect(i * 100, -M, 100, H + 2 * M);
+    else if (campo.desenho === 'xadrez') { for (x = -1; x < 11; x++) for (y = -1; y < 7; y++) if ((x + y) % 2) ctx.fillRect(x * 100, y * 106.7, 100, 106.7); }
+    else if (campo.desenho === 'diagonal') { ctx.lineWidth = 60; for (i = -900; i < W + 200; i += 120) line(ctx, i, H + M + 40, i + H + 2 * M + 80, -M - 40); }
+    else if (campo.desenho === 'aneis') { ctx.lineWidth = 45; for (i = 135; i < 760; i += 90) { circle(ctx, W / 2, H / 2, i); ctx.stroke(); } }
+    else for (i = 0; i < 16; i++) { ctx.beginPath(); ctx.moveTo(W / 2, H / 2); ctx.arc(W / 2, H / 2, 900, i * TAU / 16, (i + 0.5) * TAU / 16); ctx.fill(); }
+    ctx.restore();
+  }
   function drawField(ctx) {
     var M = F.M, FR = F.FRAME, r = rng(7);
     // moldura de madeira
@@ -39,7 +64,7 @@ FB.R = (function () {
     ctx.strokeRect(-M - 1.5, -M - 1.5, W + 2 * M + 3, H + 2 * M + 3);
     // fita de luz na moldura, em trechos, e parafusos nos cantos
     ctx.save();
-    ctx.strokeStyle = '#f0c04e'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.shadowColor = '#ffb52e'; ctx.shadowBlur = 16;
+    ctx.strokeStyle = campo.led; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.shadowColor = campo.led; ctx.shadowBlur = 16;
     ctx.setLineDash([150, 22]);
     var q = M + FR * 0.5;
     line(ctx, -M + 14, -q, W + M - 14, -q); line(ctx, -M + 14, H + q, W + M - 14, H + q);
@@ -49,13 +74,7 @@ FB.R = (function () {
       ctx.fillStyle = '#9fb4c6'; dot(ctx, c[0], c[1], 6); ctx.fillStyle = '#1b2937'; dot(ctx, c[0], c[1], 3);
     });
 
-    // feltro verde
-    ctx.fillStyle = '#27313d';
-    ctx.fillRect(-M, -M, W + 2 * M, H + 2 * M);
-    // faixas de "corte"
-    for (var k = 0; k < 10; k++) {
-      if (k % 2) { ctx.fillStyle = 'rgba(0,20,40,0.13)'; ctx.fillRect(k * 100, -M, 100, H + 2 * M); }
-    }
+    pintaPiso(ctx);
     // textura do tecido
     for (var s = 0; s < 9000; s++) {
       ctx.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.05)';
@@ -75,15 +94,15 @@ FB.R = (function () {
 
     // linhas de giz
     ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,0.88)'; ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.strokeStyle = ctx.fillStyle = campo.linha; ctx.globalAlpha = 0.9;
     ctx.lineWidth = 3; ctx.lineCap = 'round';
-    ctx.shadowColor = 'rgba(120,250,255,0.75)'; ctx.shadowBlur = 7;
+    ctx.shadowColor = 'rgba(255,255,255,0.5)'; ctx.shadowBlur = 6;
     ctx.strokeRect(0, 0, W, H);
     line(ctx, W / 2, 0, W / 2, H);
     circle(ctx, W / 2, H / 2, F.CC); ctx.stroke();
     dot(ctx, W / 2, H / 2, 5);
     // linha tracejada do terço de ataque
-    ctx.save(); ctx.setLineDash([12, 12]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(240,192,78,0.75)';
+    ctx.save(); ctx.setLineDash([12, 12]); ctx.lineWidth = 2; ctx.strokeStyle = campo.id === 'gelo' ? campo.linha : campo.led;
     line(ctx, W / 3, 0, W / 3, H); line(ctx, W * 2 / 3, 0, W * 2 / 3, H); ctx.restore();
     // áreas
     ctx.strokeRect(0, F.BA_Y1, F.BA_D, F.BA_Y2 - F.BA_Y1);
@@ -491,7 +510,7 @@ FB.R = (function () {
   }
 
   return {
-    shade: shade, lum: lum, drawField: drawField, drawCrowd: drawCrowd,drawButton: drawButton, drawKeeper: drawKeeper,
+    usarCampo: usarCampo, shade: shade, lum: lum, drawField: drawField, drawCrowd: drawCrowd,drawButton: drawButton, drawKeeper: drawKeeper,
     drawBall: drawBall, drawTrail: drawTrail, drawAim: drawAim, roundRect: roundRect
   };
 })();

@@ -122,6 +122,8 @@ FB.Game = (function () {
     G.session++;
     G.paused = false; G.particles = []; G.slowT = 0; G.timeScale = 1;
     G.ballDead = true; G.special = null; G.serie = null; G.depois = null;
+    R.usarCampo(cfg.campo);
+    G.reported = false;
     FB.Kings.inicio();
     G.kDown = [0, 0]; G.restart = null; G.refT = 0;
     $('ref').classList.add('hidden');
@@ -732,6 +734,10 @@ FB.Game = (function () {
       (so ? '<div class="pens">Shootouts: ' + so.goals[0] + ' × ' + so.goals[1] + '</div>' : '') +
       '<div class="pens">Pontos: ' + G.teams[0].short + ' ' + pts[win === 0 ? 0 : 1] + ' · ' + G.teams[1].short + ' ' + pts[win === 1 ? 0 : 1] + '</div>';
     FB.Bateria.parar();
+    // campeonato: guarda o resultado na hora
+    if (G.cfg.onEnd && !G.reported) { G.reported = true; G.cfg.onEnd({ score: G.score.slice(), win: win, so: !!so }); }
+    $('btnRematch').textContent = G.cfg.onEnd ? 'Continuar' : 'Revanche';
+    $('btnMenu').classList.toggle('hidden', !!G.cfg.onEnd);
     var st = G.stats, tot = (st[0].toques + st[1].toques) || 1;
     var rows = [
       ['Gols', st[0].gols, st[1].gols],
@@ -1263,7 +1269,7 @@ FB.Game = (function () {
         g = G.wall.moved.indexOf(b) >= 0 ? 'rgba(255,80,80,0.95)' : glow;
       if (G.drag && G.drag.body === b) g = 'rgba(255,255,255,0.9)';
       if (G.aiAim && G.aiAim.body === b) g = 'rgba(255,255,255,0.8)';
-      R.drawButton(ctx, b.x, b.y, b.r * FB.Kings.entrada(b), G.teams[b.team], b.num, rot, { glow: g });
+      R.drawButton(ctx, b.x, b.y + FB.Kings.entrada(b), b.r, G.teams[b.team], b.num, rot, { glow: g });
       FB.Kings.marca(ctx, b, rot);
     }
     R.drawTrail(ctx, w.ball);
@@ -1300,6 +1306,7 @@ FB.Game = (function () {
     $('pause').classList.toggle('hidden', !on);
     $('btnSound').textContent = S.isOn() ? '🔊 Som: ligado' : '🔇 Som: desligado';
     $('btnBateria').textContent = FB.Bateria.rotulo();
+    $('btnReinicia').classList.toggle('hidden', !!G.cfg.onEnd);   // no campeonato não dá para recomeçar o jogo
   }
 
   function quit() {

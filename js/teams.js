@@ -1,10 +1,25 @@
 /* Times sorteados para o Kings Fut7, formações de 6 botões de linha e camisa reserva */
 window.FB = window.FB || {};
 (function () {
-  // Times sorteados: nome + complemento, cores e desenho. Ficam salvos no aparelho até sortear de novo.
-  var NOMES = ['Trovão', 'Dragões', 'Capivara', 'Furacão', 'Jacarés', 'Lobos', 'Tubarão', 'Coroa', 'Falcões', 'Onça', 'Cometa', 'Vulcão', 'Piratas', 'Gladiadores',
-    'Relâmpago', 'Tamanduá', 'Búfalos', 'Escorpião', 'Fênix', 'Meteoro', 'Guará', 'Titãs', 'Arara', 'Samurai', 'Bisões', 'Pantera', 'Zangões', 'Harpia', 'Mamute', 'Vikings'];
-  var FINAIS = ['da Vila', 'do Sertão', 'FC', 'Real', 'do Norte', 'da Serra', 'United', 'do Rio', 'da Praia', 'Imperial', 'do Vale', 'SC', 'da Colina', 'Central', 'do Asfalto', 'da Lua'];
+  // 80 nomes guardados: cada sorteio tira 8, com cores e desenho também sorteados. Os 8 ficam salvos no aparelho.
+  var NOMES = FB.NOMES = [
+    'Trovão da Vila', 'Dragões do Norte', 'Capivara Atômica', 'Furacão da Serra', 'Jacarés do Asfalto',
+    'Lobos do Sertão', 'Tubarão Voador', 'Coroa Imperial', 'Falcões da Lua', 'Onça Pintada FC',
+    'Cometa do Vale', 'Vulcão da Praia', 'Piratas do Rio', 'Gladiadores SC', 'Relâmpago Real',
+    'Tamanduá United', 'Búfalos da Colina', 'Escorpião Dourado', 'Meteoro Azul', 'Guará Central',
+    'Titãs do Cais', 'Arara Turbo', 'Samurai da Várzea', 'Bisões de Aço', 'Pantera Negra SC',
+    'Zangões da Noite', 'Harpia Selvagem', 'Mamute Gelado', 'Vikings da Ilha', 'Quero-Quero FC',
+    'Zebra Maluca', 'Tigres do Porto', 'Robôs da Garagem', 'Cangaço Futebol Arte', 'Bicho-Preguiça FC',
+    'Sucuri do Pantanal', 'Fantasmas do Beco', 'Mustang da Fazenda', 'Netuno Marítimo', 'Kraken do Mangue',
+    'Unidos da Laje', 'Gaviões do Cerrado', 'Ninjas da Esquina', 'Ursos da Montanha', 'Leões da Feira',
+    'Astronautas FC', 'Caranguejo Elétrico', 'Dinossauros SC', 'Magos da Bola', 'Tempestade Tropical',
+    'Jegue Veloz', 'Pimenta Brava', 'Sabiá do Bairro', 'Cobras do Deserto', 'Raposa Esperta',
+    'Bode Bravo', 'Foguete da Baixada', 'Cavaleiros do Rei', 'Polvo Goleiro', 'Gorilas do Morro',
+    'Tatu Bola FC', 'Avalanche Branca', 'Pinguins do Agreste', 'Moleques do Farol', 'Corujas da Madrugada',
+    'Nômades da Areia', 'Besouro Verde', 'Xerifes da Área', 'Tornado Rubro', 'Morcegos da Caverna',
+    'Zumbis da Prorrogação', 'Faraós do Drible', 'Camaleão FC', 'Hienas da Resenha', 'Lagarto Ligeiro',
+    'Espartanos do Canto', 'Ouriço Afiado', 'Abelhas do Mel', 'Javalis da Mata', 'Sereias do Gol'
+  ];
   // principal, segunda cor, cor das letras
   var CORES = [['#e0aa2e', '#0d1b2e', '#0d1b2e'], ['#1558d6', '#ffffff', '#ffffff'], ['#c9182b', '#1a1a1a', '#ffffff'], ['#7a4a24', '#f1d9a8', '#ffffff'],
     ['#6a22b8', '#e7d2ff', '#ffffff'], ['#12843f', '#d8f04a', '#ffffff'], ['#e8662a', '#22252b', '#ffffff'], ['#eef3f7', '#18a5c4', '#0e5f73'],
@@ -12,13 +27,13 @@ window.FB = window.FB || {};
   var DESENHOS = ['solid', 'stripes', 'hoops', 'halves', 'sash', 'band', 'ring'];
   function mistura(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
   FB.sortearTimes = function () {
-    var fins = mistura(FINAIS), cores = mistura(CORES), siglas = {}, l = [];
+    var cores = mistura(CORES), siglas = {}, l = [];
     mistura(NOMES).some(function (n) {
       var sg = n.normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
       if (siglas[sg]) return false;
       siglas[sg] = 1;
       var c = cores[l.length];
-      l.push({ name: n + ' ' + fins[l.length], short: sg, colors: [c[0], c[1]], pat: DESENHOS[Math.floor(Math.random() * DESENHOS.length)], txt: c[2], gk: '#f4f4f4' });
+      l.push({ name: n, short: sg, colors: [c[0], c[1]], pat: DESENHOS[Math.floor(Math.random() * DESENHOS.length)], txt: c[2], gk: '#f4f4f4' });
       return l.length === 8;
     });
     FB.TEAMS = { kings: l };
@@ -65,7 +80,9 @@ window.FB = window.FB || {};
     s.forEach(function (w, i) { var c = t.colors[i]; if (!c) return; rgb(c).forEach(function (v, k) { o[k] += v * w; }); tot += w; });
     return o.map(function (v) { return v / tot; });
   }
-  var NEAR = 38;   // abaixo disso as cores confundem no campo
+  FB.distanciaCor = function (a, b) { return gap(rgb(a), rgb(b)); };
+  FB.CORES = CORES;
+  var NEAR = 62;   // abaixo disso as cores confundem no campo
   FB.kitClash = function (a, b) {
     var m = rgb(b.colors[0]);
     if (gap(rgb(a.colors[0]), m) < NEAR) return true;

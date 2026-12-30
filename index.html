@@ -102,8 +102,10 @@
       <div class="play-row">
         <button id="btnCpu" class="big">Jogar vs CPU</button>
         <button id="btn2p" class="big azul">2 Jogadores</button>
+        <button id="btnCamp" class="big noite">🏆 Campeonato</button>
       </div>
       <div class="play-row menor">
+        <button id="btnCafe" class="ghost" type="button"></button>
         <button id="btnHelp" class="ghost">Regras rápidas</button>
         <button id="btnFullMenu" class="ghost fs-btn">⛶ Tela cheia</button>
       </div>
@@ -113,11 +115,16 @@
         <div class="row"><label>Duração (bola rolando)</label>
           <div class="seg" id="optRitmo"><button data-v="5">Rápida · 3 min</button><button data-v="10">Normal · 6 min</button><button data-v="20">Longa · 12 min</button></div></div>
       </section>
+      <h3 class="tit">Campo</h3>
+      <section id="campos"></section>
       <div class="play-row menor sorteio"><button id="btnSortear" class="ghost">🎲 Sortear outros times</button></div>
       <section class="pickers"><div class="picker" id="picker0"></div><div class="vs">VS</div><div class="picker" id="picker1"></div></section>
-      <p class="foot">Protótipo 0.2 · times sorteados, nomes inventados</p>
+      <p class="foot">Protótipo 0.3 · times sorteados, nomes inventados</p>
     </div>
   </div>
+
+  <!-- Campeonato -->
+  <div id="camp" class="screen hidden"></div>
 
   <!-- Cartas secretas (também usada para as escolhas do Coringa e da resposta do presidente) -->
   <div id="cartas" class="modal hidden">
@@ -131,7 +138,7 @@
 
   <!-- Dado do 2º tempo -->
   <div id="dado" class="modal hidden">
-    <div class="cena"><div id="cubo"><i>1</i><i>2</i><i>3</i><i>1</i><i>2</i><i>3</i></div></div>
+    <div class="cena" id="cena"><div id="cubo"><i>1</i><i>2</i><i>3</i><i>1</i><i>2</i><i>3</i></div></div>
     <p id="dadoTxt"></p>
   </div>
 
@@ -150,7 +157,7 @@
         <li><b>36' em diante:</b> empate vai para os <b>shootouts</b>. Se alguém está na frente, é <b>Matchball</b>: começa com 5 de linha e sai um por minuto. O líder vence com 1 gol; se o outro empatar, o próximo gol decide. No minuto 41 acaba: vence quem está na frente, e empate vai para os shootouts.</li>
         <li><b>Shootout:</b> um botão contra o goleiro, saindo do meio, com 3 toques e 15 segundos.</li>
         <li><b>Falta</b> é bater forte no adversário antes da bola. Muito forte dá <b>amarelo</b> (2 min fora) ou <b>vermelho</b> (5 min). No Matchball, amarelo vira shootout e vermelho vira pênalti para o adversário.</li>
-        <li><b>Pontos:</b> vitória 3 a 0; nos shootouts, 2 a 1.</li>
+        <li><b>Campeonato:</b> 2 grupos de 4, semifinal e final. Vitória vale 3 pontos; nos shootouts, 2 para quem ganha e 1 para quem perde. Se sair no meio de um jogo, ele não conta e pode ser jogado de novo.</li>
       </ul>
       <button id="btnHelpClose" class="big">Entendi</button>
     </div>
@@ -188,5 +195,7 @@
   <script src="js/game.js"></script>
   <script src="js/kings.js"></script>
   <script src="js/menu.js"></script>
+  <script src="js/campeonato.js"></script>
+  <script src="js/cafe.js"></script>
 </body>
 </html>

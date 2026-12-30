@@ -2,7 +2,7 @@
 window.FB = window.FB || {};
 FB.Menu = (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var cfg = { diff: 'medio', passo: 5, teams: [0, 1], forms: ['2-3-1', '2-3-1'] };
+  var cfg = { diff: 'medio', passo: 5, campo: 'preto', teams: [0, 1], forms: ['2-3-1', '2-3-1'] };
   try {
     var s = JSON.parse(localStorage.getItem('k7-cfg') || 'null');
     if (s && Array.isArray(s.teams) && s.teams.every(function (i) { return FB.TEAMS.kings[i]; })) cfg = Object.assign(cfg, s);
@@ -40,7 +40,25 @@ FB.Menu = (function () {
       box.querySelector('.seg').appendChild(b);
     });
   }
+  // miniatura de cada campo, desenhada uma vez só
+  var minis = null;
+  function campos() {
+    var box = $('campos');
+    if (!minis) {
+      minis = FB.CAMPOS.map(function (c) {
+        var b = document.createElement('button'), cv = document.createElement('canvas'), n = document.createElement('span'), F = FB.F;
+        cv.width = 260; cv.height = Math.round(260 * (F.BY1 - F.BY0) / (F.BX1 - F.BX0));
+        var x = cv.getContext('2d'), k = 260 / (F.BX1 - F.BX0); x.scale(k, k); x.translate(-F.BX0, -F.BY0);
+        FB.R.usarCampo(c.id); FB.R.drawField(x);
+        n.textContent = c.nome; b.className = 'campo'; b.appendChild(cv); b.appendChild(n);
+        b.onclick = function () { FB.Sound.init(); FB.Sound.click(); cfg.campo = c.id; render(); };
+        box.appendChild(b); return b;
+      });
+    }
+    minis.forEach(function (b, i) { var on = FB.CAMPOS[i].id === cfg.campo; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  }
   function render() {
+    campos();
     seg('optDiff', cfg.diff, function (v) { cfg.diff = v; });
     seg('optRitmo', cfg.passo, function (v) { cfg.passo = Number(v); });
     escolha(0); escolha(1);
@@ -50,18 +68,19 @@ FB.Menu = (function () {
   function joga(modo) {
     FB.Sound.init();
     $('menu').classList.add('hidden');
-    FB.Game.start({ mode: modo, diff: cfg.diff, ritmo: cfg.passo, ruleShot: true, forms: cfg.forms.slice(),
+    FB.Game.start({ mode: modo, diff: cfg.diff, ritmo: cfg.passo, campo: cfg.campo, ruleShot: true, forms: cfg.forms.slice(),
       teams: cfg.teams.map(function (i) { return { cat: 'kings', idx: i }; }) });
   }
   function init() {
     $('btnCpu').onclick = function () { joga('1p'); };
     $('btn2p').onclick = function () { joga('2p'); };
+    $('btnCamp').onclick = function () { FB.Sound.init(); FB.Sound.click(); FB.Camp.abre(); };
     $('btnHelp').onclick = function () { $('help').classList.remove('hidden'); };
     $('btnHelpClose').onclick = function () { $('help').classList.add('hidden'); };
     $('btnSortear').onclick = function () { FB.Sound.init(); FB.Sound.click(); FB.sortearTimes(); render(); };
     $('btnReinicia').onclick = function () { FB.Game.start(FB.Game.cfg); };
     show();
   }
-  return { init: init, show: show };
+  return { init: init, show: show, disco: disco, cfg: function () { return cfg; } };
 })();
 window.addEventListener('DOMContentLoaded', function () { FB.Game.init(); FB.Kings.init(); FB.Menu.init(); });

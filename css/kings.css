@@ -74,9 +74,42 @@ body.phone #efeitos span { font-size: 10px; padding: 2px 5px; }
 #cubo i:nth-child(4) { transform: rotateY(180deg) translateZ(65px); }
 #cubo i:nth-child(5) { transform: rotateY(-90deg) translateZ(65px); }
 #cubo i:nth-child(6) { transform: rotateX(-90deg) translateZ(65px); }
-#cubo.rola { animation: rola 1.5s cubic-bezier(.15, .6, .25, 1) both; }
+#cubo.rola { animation: rola 2.8s cubic-bezier(.2, .55, .35, 1) both; }
 #cubo.f1 { --x: 0deg; --y: 0deg; } #cubo.f2 { --x: 0deg; --y: -90deg; } #cubo.f3 { --x: -90deg; --y: 0deg; }
-@keyframes rola { from { transform: rotateX(1080deg) rotateY(1440deg); } to { transform: rotateX(var(--x)) rotateY(var(--y)); } }
+@keyframes rola { from { transform: rotateX(1440deg) rotateY(1080deg) rotateZ(360deg); } to { transform: rotateX(var(--x)) rotateY(var(--y)); } }
 @media (max-height: 460px) { #cartas .card { padding: 10px 16px; gap: 6px; width: min(640px, 100%); } #cartas h2 { font-size: 20px; } .carta { max-height: none; aspect-ratio: auto; height: 42vh; } .big { padding: 10px 24px; font-size: 17px; } }
 .sorteio { margin: 14px 0 0; }
 #ref.go .ref-card { animation-duration: 1.6s; }
+/* dado jogado para cima: 1,8 s até bater no chão, quique, 2,35 s segunda batida, 2,8 s parado */
+.cena { position: relative; }
+.cena.joga { animation: joga 2.8s both; }
+.cena::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -26px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.55); filter: blur(6px); z-index: -1; }
+@keyframes joga {
+  0% { transform: translateY(46vh) scale(.7); animation-timing-function: cubic-bezier(.15, .7, .4, 1); }
+  32% { transform: translateY(-34vh) scale(1.25); animation-timing-function: cubic-bezier(.6, 0, .9, .45); }
+  64% { transform: translateY(0) scale(1); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  74% { transform: translateY(-11vh) scale(1.05); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  84% { transform: translateY(0); animation-timing-function: ease-out; }
+  91% { transform: translateY(-2.5vh); animation-timing-function: ease-in; }
+  100% { transform: translateY(0); }
+}
+/* escolha do campo */
+.tit { margin: 16px 0 8px; font-size: 17px; }
+#campos { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+.campo { padding: 4px; border-radius: 4px 12px 4px 12px; background: rgba(120,160,200,.13); border: 2px solid transparent; font-weight: 700; font-size: 13px; min-width: 0; }
+.campo canvas { display: block; width: 100%; height: auto; border-radius: 3px; margin-bottom: 4px; }
+.campo.on { border-color: var(--neon); background: rgba(240,192,78,.2); }
+@media (max-width: 760px) { #campos { grid-template-columns: repeat(4, 1fr); } .campo { font-size: 11px; } }
+/* campeonato */
+.big.noite { background: linear-gradient(#2a5680, #12304d); color: #ffe9b0; box-shadow: 0 5px 0 #081a2c, 0 10px 24px rgba(0,0,0,.45); }
+#camp .brand { justify-content: space-between; flex-wrap: wrap; }
+#camp h3 { margin: 18px 0 8px; font-size: 17px; }
+.disco { display: inline-flex; flex: 0 0 auto; margin-right: 6px; vertical-align: middle; }
+.taca { font-size: 64px; line-height: 1; }
+#camp .tie span { white-space: normal; line-height: 1.15; }
+#camp .tie b { white-space: nowrap; }
+#camp .tie span:last-of-type { justify-content: flex-start; }
+#camp .grps { margin-top: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+#camp .tie .disco { margin-right: 2px; }
+/* tela média: só a sigla no placar, para o nome comprido não encostar no relógio */
+@media (max-width: 960px) { .sb-full { display: none; } }

@@ -12,6 +12,7 @@ FB.Kings = (function () {
     minCarta: 4,                         // duração do Gol x2 e da Suspensão
     tempoShootout: 15,                   // segundos para finalizar (pessoa)
     cobrancas: 3,                        // shootouts por time antes das alternadas
+    entrada: 3,                          // segundos a mais entre a entrada de um botão e outro (0' a 5')
     fimMatchball: 41,                    // minuto em que o Matchball acaba: vence quem está na frente
     iaCarta: 0.22                        // chance de a IA abrir uma carta a cada vez dela
   };
@@ -113,7 +114,7 @@ FB.Kings = (function () {
   /* ---------- relógio e fases ---------- */
   function tick(dt, live) {
     if (live) {
-      G.mt += dt / G.cfg.ritmo;
+      G.mt += dt / (G.cfg.ritmo + (fase() === 'escalonado' ? REGRAS.entrada : 0));
       K.efeitos = K.efeitos.filter(function (e) {
         if (!e.fim || e.fim > G.mt) return true;
         A.toast(e.fora ? G.teams[e.t].name + ': o botão ' + e.num + ' já pode voltar.' : 'Acabou o Gol x2 do ' + G.teams[e.t].name + '.', 2200);
@@ -129,7 +130,10 @@ FB.Kings = (function () {
       var f = faseDe(G.mt);
       if (f !== K.fase) entra(f);
       else if (f.id === 'final' && G.mt >= REGRAS.fimMatchball) return G.score[0] === G.score[1] ? comecaSerie() : (larga(), A.gameOver());
-      else if (desatualizado()) { sincroniza(); segue(); }
+      else if (desatualizado()) {
+        sincroniza(); segue();
+        if (f.id === 'escalonado') { S.whistle('short'); A.toast('Entra mais um de cada lado: ' + limite() + ' × ' + limite(), 1800); }
+      }
     }
     K.hudT -= dt;
     if (K.hudT <= 0) { K.hudT = 0.25; painel(); }
@@ -159,10 +163,14 @@ FB.Kings = (function () {
     K.dado = 1 + Math.floor(Math.random() * 3);
     var el = $('dado'), cubo = $('cubo');
     $('dadoTxt').textContent = 'Fim do 1º tempo. O dado decide como começa o 2º…';
-    cubo.className = ''; el.classList.remove('hidden'); void cubo.offsetWidth;
-    cubo.className = 'rola f' + K.dado;
-    depois(1500, function () { S.hit(900); vibra(60); $('dadoTxt').innerHTML = 'Deu <b>' + K.dado + ' × ' + K.dado + '</b> (mais os goleiros)!'; });
-    depois(2700, function () { el.classList.add('hidden'); A.kickoff(1, false); });
+    $('cena').className = 'cena'; cubo.className = ''; el.classList.remove('hidden'); void cubo.offsetWidth;
+    // sobe girando, cai, quica duas vezes e para na face sorteada (tempos iguais aos do kings.css)
+    $('cena').className = 'cena joga'; cubo.className = 'rola f' + K.dado;
+    S.flick(0.8);
+    depois(1800, function () { S.hit(1000); vibra(40); });
+    depois(2350, function () { S.hit(600); vibra(20); });
+    depois(2800, function () { S.hit(300); vibra(60); $('dadoTxt').innerHTML = 'Deu <b>' + K.dado + ' × ' + K.dado + '</b> (mais os goleiros)!'; });
+    depois(4100, function () { el.classList.add('hidden'); A.kickoff(1, false); });
   }
 
   /* ---------- gols ---------- */
@@ -425,17 +433,18 @@ FB.Kings = (function () {
     b.textContent = '🃏 Cartas (' + fechadas(t).length + ')';
     painel();
   }
-  // botão entrando em campo: cresce em 0,5 s
+  // botão entrando em campo: vem da lateral mais perto até o lugar dele, em 1,1 s (só no desenho)
   function entrada(b) {
-    if (!b.nasc) return 1;
-    var u = (performance.now() - b.nasc) / 500;
-    if (u >= 1) { b.nasc = 0; return 1; }
-    return Math.max(0.05, u * (2.2 - 1.2 * u));
+    if (!b.nasc) return 0;
+    var u = (performance.now() - b.nasc) / 1100;
+    if (u >= 1) { b.nasc = 0; return 0; }
+    var falta = Math.pow(1 - Math.max(0, u), 3);
+    return (b.y < H / 2 ? -(b.y + F.M - b.r) : H + F.M - b.r - b.y) * falta;
   }
   function marca(ctx, b, rot) {
     var s = b.pres ? '👑' : b.num === estrela(b.team) ? '⭐' : '';
     if (!s) return;
-    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(rot);
+    ctx.save(); ctx.translate(b.x, b.y + entrada(b)); ctx.rotate(rot);
     ctx.font = '22px system-ui, "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#ffd34d'; ctx.fillText(s, 0, -b.r - 8);
     ctx.restore();
